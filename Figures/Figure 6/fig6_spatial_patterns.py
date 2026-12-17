@@ -70,8 +70,9 @@ for path in [TRACTS, VACC, SVI, *SIM.values()]:
     if not Path(path).exists():
         raise FileNotFoundError(f"File not found: {path}")
 
-# Tract left blank on the published maps: it contains only 9 agents, so its
-# percentages are unstable. It is still included in all calculations below.
+# Tract left blank on the infection maps (C-E): it contains only 9 agents, so its
+# infection percentages are unstable. It is shown on the vaccination maps (A-B) and is
+# included in all calculations below.
 NOT_MAPPED = [51059980100]
 
 # ---------------------------------------------------------------------------
@@ -137,7 +138,6 @@ for letter, col, scheme in PANELS:
 # Figure: maps A-B (top), C-D (middle), E (bottom centre), legends on the left
 # ---------------------------------------------------------------------------
 plot_gdf = gdf.to_crs(26918)  # UTM zone 18N for a true-shape map
-mapped = ~plot_gdf["GEOID10"].isin(NOT_MAPPED)
 
 fig = plt.figure(figsize=(8.5, 10.2))
 positions = {  # [left, bottom, width, height] in figure coordinates
@@ -148,6 +148,7 @@ positions = {  # [left, bottom, width, height] in figure coordinates
 for letter, col, scheme in PANELS:
     ax = fig.add_axes(positions[letter])
     colors = np.array(CLASSES[scheme]["colors"])
+    mapped = ~plot_gdf["GEOID10"].isin(NOT_MAPPED) if scheme != "vacc" else plot_gdf["GEOID10"].notna()
     plot_gdf[~mapped].plot(ax=ax, color="white", edgecolor="#9a9a9a", linewidth=0.3)
     plot_gdf[mapped].plot(ax=ax, color=colors[plot_gdf.loc[mapped, f"class_{letter}"].astype(int)],
                           edgecolor="#9a9a9a" if scheme != "vacc" else "#d0d0d0", linewidth=0.3)
