@@ -1,0 +1,31 @@
+# ABM configuration. Uniform scenario ("IMPOSED"): 70% of agents vaccinated at random.
+# Paths are relative to the main repository folder. Only agent_log_file and input_agents
+# differ between the three scenario configs; all other values are identical.
+
+# --- Simulation length and population ---
+stop.at: 1200              # number of hourly ticks (50 days)
+pop_size: 893834           # number of agents in the population file
+
+# --- Output: one agent log per run ('.csv' is added). run_batch.slurm adds a run number
+#     (_1, _2, ...) for every run after the first.
+agent_log_file: 'ABM/output/IMPOSED_vaccine_batch/IMPOSED_vaccine_batch'
+
+# --- Inputs ---
+input_agents: 'ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv'            # synthetic population (restricted; see ABM/README.md)
+input_buildings: 'ABM/input/input_buildings_ffx.csv'   # building IDs, types and centroids
+input_dwell_time: 'ABM/input/trip_sequences.json'      # dwell times per NHTS respondent
+input_restaurants: 'ABM/input/restaurants_dict.json'   # destination weights by tract (Advan)
+input_recreations: 'ABM/input/recreation_dict.json'
+input_errands: 'ABM/input/errands_dict.json'
+input_hospitals: 'ABM/input/hospitals_dict.json'
+
+# --- Disease and transmission parameters ---
+start_time: '2024-01-01T00:00:00'
+infectious_start_rate: 0.0169        # share of agent IDs drawn as candidate seeds; only those in
+                                     # the seed census tract start infectious (95 agents)
+infection_chance: 0.10               # transmission probability per contact per tick
+infection_chance_with_vaccine: 0.00  # vaccinated agents are fully protected
+exposed_duration: (1,2)              # days, uniform(lower, upper)
+infection_duration: (1,5)            # days
+immunity_duration: (10,20)           # days
+dwell_time: (1,5)                    # not used by the model; kept from the original config
