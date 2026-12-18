@@ -43,7 +43,7 @@ for every agent.
 
 | File | Content | Shared |
 |---|---|---|
-| `uas282_..._NO_vaccine_behavior.csv`, `..._IMPOSED_vaccine_behavior.csv`, `..._SYNTHESIZED_vaccine_behavior.csv` | Synthetic populations, one row per agent: `agent_id, nhts_id, agent_type, census_tract, trip_chain, vaccinated` | No: derived from the Understanding America Study (UAS) |
+| `uas282_..._NO_vaccine_behavior.csv`, `..._IMPOSED_vaccine_behavior.csv`, `..._SYNTHESIZED_vaccine_behavior.csv` | Synthetic populations, one row per agent: `agent_id, nhts_id, agent_type, census_tract, trip_chain, vaccinated` | Yes |
 | `input_buildings_ffx.csv` | Building IDs, types and centroids (Fairfax County building footprints) | Yes |
 | `trip_sequences.json` | Time spent at each activity, for each NHTS respondent | Yes |
 | `restaurants_dict.json`, `recreation_dict.json`, `errands_dict.json`, `hospitals_dict.json` | For each census tract, candidate destination buildings and their visit probabilities | No: derived from Advan foot-traffic data (commercial licence). ***However, mocked data is included in the 'input' folder. |
