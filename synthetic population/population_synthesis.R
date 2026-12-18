@@ -68,7 +68,7 @@ dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 # ---- Parameters ----------------------------------------------------------------------
 study_area_county_fips <- c(51059, 51600)  # Fairfax County and the City of Fairfax
-n_iterations <- 1    # number of full IPF passes over all five constraints
+n_iterations <- 2    # number of full IPF passes over all five constraints
 set.seed(123)        # seed for integerisation (not set for the published population)
 
 # The five constraints and their categories. Survey and ACS columns use the same names.
