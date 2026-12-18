@@ -85,7 +85,7 @@ SCENARIOS = {
         "prefix": "NO_behavior_batch",
         "tag": "NO_behavior",
         "summarized_metrics": "all_batches_NO_behavior_summarized_metrics.csv",
-        "per_tick": "no_behavior_summary_per_tick (1).csv",
+        "per_tick": "no_behavior_summary_per_tick.csv",
     },
     "Uniform": {
         "folder": "ABM Outputs/Imposed Scenario",
