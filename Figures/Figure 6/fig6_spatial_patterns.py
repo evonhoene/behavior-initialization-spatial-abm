@@ -24,9 +24,10 @@ one neighbour, row standardization, and p-values from the normal approximation.
 Inputs (relative paths):
     Spatial Data/fairfax_census_tracts_2010.shp
         2010 census tract boundaries for Fairfax County and the City of Fairfax (261 tracts).
-    synthetic population/tract_vaccination_coverage.csv
-        % of each tract's agents assigned vaccination under each approach (aggregated from
-        the two synthetic populations).
+    ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv
+    ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
+        ABM input populations (one row per agent); `census_tract` and `vaccinated` are used
+        to calculate the % of each tract's agents vaccinated under each approach.
     ABM Outputs/Imposed Scenario/census_tract_batch_summary_statistics_IMPOSED_vaccine.csv
     ABM Outputs/Synthesized Scenario/census_tract_batch_summary_statistics_SYNTHESIZED_vaccine.csv
         `pct_ever_infected_mean` = proportion of the tract's agents ever infected, averaged
@@ -36,8 +37,11 @@ Inputs (relative paths):
         joined to the tracts by tract FIPS code.
 
 Outputs:
-    Figures/fig6.png (600 dpi)
-    Figures/fig6_tract_values.csv  (every mapped value and class, one row per tract)
+    Figures/Figure 6/fig6.png (600 dpi)
+    Figures/Figure 6/fig6_tract_values.csv  (every mapped value and class, one row per tract)
+
+Run from the main repository folder, with no edits:
+    python "Figures/Figure 6/fig6_spatial_patterns.py"
 
 Requirements: Python 3, numpy, pandas, geopandas, libpysal, esda, matplotlib.
 """
@@ -58,15 +62,18 @@ from matplotlib.patches import Patch
 # Paths (relative): run this script from the main repository folder.
 # ---------------------------------------------------------------------------
 TRACTS = "Spatial Data/fairfax_census_tracts_2010.shp"
-VACC = "synthetic population/tract_vaccination_coverage.csv"
+ABM_INPUT = {
+    "uniform": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv",
+    "synthesized": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv",
+}
 SIM = {
     "uniform": "ABM Outputs/Imposed Scenario/census_tract_batch_summary_statistics_IMPOSED_vaccine.csv",
     "synthesized": "ABM Outputs/Synthesized Scenario/census_tract_batch_summary_statistics_SYNTHESIZED_vaccine.csv",
 }
 SVI = "Observed Data/cdc_atsdr_svi2022_fairfax_tracts.csv"
-Path("Figures").mkdir(exist_ok=True)
+Path("Figures/Figure 6").mkdir(parents=True, exist_ok=True)
 
-for path in [TRACTS, VACC, SVI, *SIM.values()]:
+for path in [TRACTS, SVI, *ABM_INPUT.values(), *SIM.values()]:
     if not Path(path).exists():
         raise FileNotFoundError(f"File not found: {path}")
 
@@ -80,7 +87,11 @@ NOT_MAPPED = [51059980100]
 # ---------------------------------------------------------------------------
 gdf = gpd.read_file(TRACTS)
 gdf["GEOID10"] = gdf["GEOID10"].astype("int64")
-gdf = gdf.merge(pd.read_csv(VACC), on="GEOID10", how="left")
+# % of each tract's agents vaccinated under each approach
+for name, path in ABM_INPUT.items():
+    agents = pd.read_csv(path, usecols=["census_tract", "vaccinated"])
+    vacc = (agents.groupby("census_tract")["vaccinated"].mean() * 100).rename(f"pct_vaccinated_{name}")
+    gdf = gdf.merge(vacc, left_on="GEOID10", right_index=True, how="left")
 for name, path in SIM.items():
     sim = pd.read_csv(path)[["census_tract", "pct_ever_infected_mean"]]
     sim = sim.rename(columns={"census_tract": "GEOID10", "pct_ever_infected_mean": f"pct_infected_{name}"})
@@ -164,9 +175,9 @@ for scheme, (x, y) in legend_pos.items():
                title_fontproperties={"weight": "bold", "size": 10},
                handlelength=1.6, handleheight=1.1, labelspacing=0.25, alignment="left")
 
-fig.savefig("Figures/fig6.png", dpi=600, bbox_inches="tight", facecolor="white")
+fig.savefig("Figures/Figure 6/fig6.png", dpi=600, bbox_inches="tight", facecolor="white")
 plt.close(fig)
-print("Saved Figures/fig6.png")
+print("Saved Figures/Figure 6/fig6.png")
 
 # ---------------------------------------------------------------------------
 # Metrics reported in Section 4.3
@@ -216,5 +227,5 @@ print("\nTract-level summary statistics (Tables S10-S11):")
 print(gdf[summary_cols].describe().T[["mean", "std", "min", "25%", "50%", "75%", "max"]].round(2))
 
 # Save every mapped value and class so the maps can be checked or restyled elsewhere
-gdf.drop(columns="geometry").to_csv("Figures/fig6_tract_values.csv", index=False)
-print("\nSaved Figures/fig6_tract_values.csv")
+gdf.drop(columns="geometry").to_csv("Figures/Figure 6/fig6_tract_values.csv", index=False)
+print("\nSaved Figures/Figure 6/fig6_tract_values.csv")
