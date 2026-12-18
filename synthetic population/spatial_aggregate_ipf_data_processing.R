@@ -24,6 +24,7 @@ suppressPackageStartupMessages({
 
 # ---- File paths (relative to the repository root) ---------------------------
 acs_dir <- file.path(synthetic population/Spatial Demographic Data)
+# note: these files will need to be unzipped from their respective folders downloaded from the US Census ACS website.
 acs_files <- list(
   sex_age   = file.path(acs_dir, "ACSDT5Y2019.B01001-Data.csv"),
   white     = file.path(acs_dir, "ACSDT5Y2019.B01001H-Data.csv"),
