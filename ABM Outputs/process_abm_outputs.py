@@ -46,7 +46,7 @@ STAGE 2  (compact per-run results -> files in ABM Outputs/<scenario folder>/)
     The regressions, demographic rates and tract results need each agent's demographics and
     home census tract, from the agent-level synthetic population. It is derived from the
     Understanding America Study and cannot be shared; it is read from:
-        Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior_BEFORE_FILTERING.csv
+        Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_demographics_vaccine_BEFORE_FILTERING.csv
     A mock version with the same name and columns can be used to run the code.
 
 Run from the main repository folder, with no edits:
@@ -72,7 +72,7 @@ import statsmodels.api as sm
 RAW_DIR = Path("ABM/output")                         # raw agent logs from the ABM (not kept)
 PER_RUN_DIR = Path("ABM Outputs/Per-Run Results")    # Stage 1 output
 DEMOGRAPHIC_FILE = Path("Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_"
-                        "IMPOSED_vaccine_behavior_BEFORE_FILTERING.csv")
+                        "SYNTHESIZED_demographics_vaccine_BEFORE_FILTERING.csv")
 
 N_RUNS = 30              # number of runs summarized per scenario
 TOTAL_AGENTS = 893834    # agents in the synthetic population (denominator for % infectious)
@@ -85,7 +85,7 @@ SCENARIOS = {
         "prefix": "NO_behavior_batch",
         "tag": "NO_behavior",
         "summarized_metrics": "all_batches_NO_behavior_summarized_metrics.csv",
-        "per_tick": "no_behavior_summary_per_tick.csv",
+        "per_tick": "no_behavior_summary_per_tick (1).csv",
     },
     "Uniform": {
         "folder": "ABM Outputs/Imposed Scenario",
