@@ -11,13 +11,13 @@ pop_size: 893834           # number of agents in the population file
 agent_log_file: 'ABM/output/IMPOSED_vaccine_batch/IMPOSED_vaccine_batch'
 
 # --- Inputs ---
-input_agents: 'ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv'            # synthetic population (restricted; see ABM/README.md)
+input_agents: 'ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv'            # synthetic population
 input_buildings: 'ABM/input/input_buildings_ffx.csv'   # building IDs, types and centroids
 input_dwell_time: 'ABM/input/trip_sequences.json'      # dwell times per NHTS respondent
-input_restaurants: 'ABM/input/restaurants_dict.json'   # destination weights by tract (Advan)
-input_recreations: 'ABM/input/recreation_dict.json'
-input_errands: 'ABM/input/errands_dict.json'
-input_hospitals: 'ABM/input/hospitals_dict.json'
+input_restaurants: 'ABM/input/restaurants_dict_mocked.json'   # destination weights by tract (Advan)
+input_recreations: 'ABM/input/recreation_dict_mocked.json'
+input_errands: 'ABM/input/errands_dict_mocked.json'
+input_hospitals: 'ABM/input/hospitals_dict_mocked.json'
 
 # --- Disease and transmission parameters ---
 start_time: '2024-01-01T00:00:00'
