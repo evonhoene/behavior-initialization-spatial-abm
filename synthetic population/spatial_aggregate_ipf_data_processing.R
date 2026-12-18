@@ -5,9 +5,6 @@
 # education, and household income from ACS 2015-2019 5-year detailed tables,
 # for use as constraints (marginals) in population synthesis.
 #
-# Run from the repository root:
-#   Rscript src/01_population_synthesis/spatial_aggregate_ipf_data_processing.R
-#
 # Categories
 #   sex        male, female
 #   age        age1 18-29, age2 30-49, age3 50-64, age4 65+
@@ -16,8 +13,6 @@
 #   education  bach bachelor's degree or higher, n_bach less than bachelor's
 #   income     income1 <$25k, income2 $25k-49,999, income3 $50k-99,999,
 #              income4 $100k+ (household income shares applied to adults)
-# Health insurance and percent urban are also calculated but are not used as
-# constraints in this study.
 # =============================================================================
 
 suppressPackageStartupMessages({
@@ -28,14 +23,13 @@ suppressPackageStartupMessages({
 })
 
 # ---- File paths (relative to the repository root) ---------------------------
-acs_dir <- file.path("data", "public", "acs")
+acs_dir <- file.path(synthetic population/Spatial Demographic Data)
 acs_files <- list(
   sex_age   = file.path(acs_dir, "ACSDT5Y2019.B01001-Data.csv"),
   white     = file.path(acs_dir, "ACSDT5Y2019.B01001H-Data.csv"),
   black     = file.path(acs_dir, "ACSDT5Y2019.B01001B-Data.csv"),
   hispanic  = file.path(acs_dir, "ACSDT5Y2019.B01001I-Data.csv"),
   education = file.path(acs_dir, "ACSDT5Y2019.B15001-Data.csv"),
-  insurance = file.path(acs_dir, "ACSDT5Y2019.B27001-Data.csv"),
   income    = file.path(acs_dir, "ACSDT5Y2019.B19001-Data.csv")
 )
 urban_file  <- file.path("data", "public", "tract_percent_urban.xlsx")  # optional
@@ -108,30 +102,6 @@ marginals <- marginals %>%
   left_join(select(education, GEO_ID, bach), by = "GEO_ID") %>%
   mutate(n_bach = total_pop_18o - bach)
 
-# ---- Health insurance (B27001; not used as a constraint) ---------------------------
-insurance <- read_acs_table(acs_files$insurance) %>%
-  mutate(perc_insured = sum_cols(., "B27001",
-    c(4, 7, 10, 13, 16, 19, 22, 25, 28, 32, 35, 38, 41, 44, 47, 50, 53, 56)) / B27001_001E)
-
-marginals <- marginals %>%
-  left_join(select(insurance, GEO_ID, perc_insured), by = "GEO_ID") %>%
-  mutate(
-    insured   = round(total_pop_18o * perc_insured),
-    n_insured = total_pop_18o - insured,
-    GEOID     = str_sub(GEO_ID, -11, -1)
-  )
-
-# ---- Percent urban (optional; not used as a constraint) ----------------------------
-if (file.exists(urban_file)) {
-  urban <- read_excel(urban_file)
-  marginals <- marginals %>%
-    left_join(select(urban, GEOID, perc_urban), by = "GEOID") %>%
-    mutate(
-      p_urban   = round((perc_urban * total_pop_18o) / 100),
-      p_n_urban = total_pop_18o - p_urban
-    )
-}
-
 # ---- Household income (B19001) -------------------------------------------------------
 # Household income shares are applied to the adult population; income4 takes
 # the remainder so the four categories sum to the adult total.
@@ -169,7 +139,6 @@ marginals <- marginals %>%
     race_check      = total_pop_18o - (race1 + race2 + race3 + race4),
     education_check = total_pop_18o - (bach + n_bach),
     income_check    = total_pop_18o - (income1 + income2 + income3 + income4),
-    insured_check   = total_pop_18o - (insured + n_insured)
   )
 
 checks <- c("age_check", "gender_check", "race_check", "education_check", "income_check")
