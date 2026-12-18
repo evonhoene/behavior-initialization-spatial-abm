@@ -21,10 +21,10 @@ Inputs (relative paths):
         and is excluded, leaving 260 tracts.
 
 Outputs:
-    Figures/fig9.png (600 dpi), Figures/fig9.pdf
+    Figures/Figure 9/fig9.png (600 dpi), Figures/Figure 9/fig9.pdf
 
 Run from the main repository folder, with no edits:
-    python Analysis/fig9_demographic_correlations.py
+    python "Figures/Figure 9/fig9_demographic_correlations.py"
 
 Requirements: Python 3, numpy, pandas, openpyxl, scipy, matplotlib.
 """
@@ -46,7 +46,7 @@ SIM_FILES = {
     "synthesized": "ABM Outputs/Synthesized Scenario/census_tract_batch_summary_statistics_SYNTHESIZED_vaccine.csv",
 }
 OBS_FILE = "Observed Data/observed_covid19_case_rates_by_tract_July2021.csv"
-Path("Figures").mkdir(exist_ok=True)
+Path("Figures/Figure 9").mkdir(parents=True, exist_ok=True)
 
 for path in [ACS_FILE, OBS_FILE, *SIM_FILES.values()]:
     if not Path(path).exists():
@@ -151,9 +151,9 @@ for i, (_, xlabel) in enumerate(ROWS):
     axs[i, 2].tick_params(labelleft=False)
 
 plt.tight_layout(h_pad=1.3, w_pad=0.8)
-plt.savefig("Figures/fig9.pdf")
-plt.savefig("Figures/fig9.png", dpi=600)
-print("Saved Figures/fig9.png and Figures/fig9.pdf")
+plt.savefig("Figures/Figure 9/fig9.pdf")
+plt.savefig("Figures/Figure 9/fig9.png", dpi=600)
+print("Saved Figures/Figure 9/fig9.png and Figures/Figure 9/fig9.pdf")
 
 # ---------------------------------------------------------------------------
 # Spearman rho values reported in Section 4.4
