@@ -64,7 +64,7 @@ VACC_TRACT = "synthetic population/tract_vaccination_coverage.csv"
 # Restricted (not shared): UAS-derived files and VDH vaccination data
 UAS_FILE = "Restricted Data/uas282_edited4IPF_for_syn_pops.xlsx"
 POP_SYNTH = ("Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_"
-             "SYNTHESIZED_STAY_HOME_behavior_BEFORE_FILTERING.csv")
+             "SYNTHESIZED_vaccine_behavior_BEFORE_FILTERING.csv")
 POP_UNIFORM = ("Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_"
                "IMPOSED_vaccine_behavior.csv")
 VDH_FILE = "Restricted Data/Dec2021VACdata_woOutliers.xlsx"
