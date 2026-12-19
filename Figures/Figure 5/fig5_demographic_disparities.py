@@ -20,10 +20,10 @@ Inputs (relative paths; produced by the ABM, see ABM/). "Imposed" = uniform scen
         One row per run (`Model`) and variable, with `Coefficient` and `P_Value`.
 
 Output:
-    Figures/fig5.png (600 dpi)
+    Figures/Figure 5/fig5.png (600 dpi)
 
 Run from the main repository folder, with no edits:
-    python Analysis/fig5_demographic_disparities.py
+    python "Figures/Figure 5/fig5_demographic_disparities.py"
 
 Requirements: Python 3, numpy, pandas, matplotlib.
 """
@@ -45,8 +45,8 @@ model_files = {
     "Uniform": "ABM Outputs/Imposed Scenario/logistic_regression_ever_infected_models_IMPOSED_vaccine.csv",
     "Synthesized": "ABM Outputs/Synthesized Scenario/logistic_regression_ever_infected_models_SYNTHESIZED_vaccine.csv",
 }
-out_path = "Figures/fig5.png"
-Path("Figures").mkdir(exist_ok=True)
+out_path = "Figures/Figure 5/fig5.png"
+Path("Figures/Figure 5").mkdir(parents=True, exist_ok=True)
 
 for path in list(rate_files.values()) + list(model_files.values()):
     if not Path(path).exists():
