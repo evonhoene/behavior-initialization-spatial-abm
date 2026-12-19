@@ -19,13 +19,13 @@
 #      or more trips are removed; ABM input files are written
 #
 # Run from the main repository folder:
-#   Rscript "synthetic population/assigning_mobility.R"
+#   Rscript "Mobility Assignment/assigning_mobility.R"
 #
 # Inputs
 #   synthetic population/Output Data/uas282_replicated_individuals.csv
 #       synthetic population with demographics and vaccination intention (from
 #       population_synthesis.R; mock data unless run with the restricted survey data)
-#   synthetic population/Mobility Data/
+#   Mobility Assignment/Mobility Data/
 #       nhts_survey.zip             nhts.csv: NHTS 2017 person file (demographics)
 #       nhts_trip_chains.zip        revised_trips.csv: each NHTS person's trip purposes in
 #                                   order (trip_purpose1, trip_purpose2, ...) and agent type
@@ -38,7 +38,7 @@
 #       va_od_main_JT00_2019.csv.gz LODES 2019 origin-destination file for Virginia (all
 #                                   jobs): workers by home block and work block
 #
-# Outputs (synthetic population/Output Data/)
+# Outputs (Mobility Assignment/Output Data/)
 #   uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_demographics_vaccine_BEFORE_FILTERING.csv
 #       every agent with demographics, vaccination intention, NHTS person, home, school,
 #       work tract, workplace and trip chain
@@ -55,11 +55,6 @@
 #     these draws in the study, and the schools dictionary here is mocked, so re-running
 #     this script gives a different (equally valid) population. The published ABM input
 #     populations in ABM/input/ were used for all results.
-#   - Homes and workplaces are drawn with sample(buildings, ...), as in the study. Three
-#     work tracts (51059430201, 51059431002, 51059461902) have only one workplace
-#     building; for these, R's sample() on a single number n draws from 1:n, so agents
-#     working there are given a random building ID up to that number (in the published
-#     population, 263 of 893,834 agents).
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -71,8 +66,8 @@ set.seed(123)
 
 # ---- File paths (relative to the main repository folder) ----------------------------
 population_file <- "synthetic population/Output Data/uas282_replicated_individuals.csv"
-mobility_dir    <- "synthetic population/Mobility Data"
-out_dir         <- "synthetic population/Output Data"
+mobility_dir    <- "Mobility Assignment/Mobility Data"
+out_dir         <- "Mobility Assignment/Output Data"
 prefix          <- file.path(out_dir, "uas282_ACS2019_population_with_NHTS_trip_chains_")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
