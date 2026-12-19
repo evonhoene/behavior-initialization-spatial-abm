@@ -108,7 +108,7 @@ Each figure script saves the figure in its own folder; the scripts for Figures 4
 | 3. Mobility assignment | `Mobility Assignment/assigning_mobility.R` | Expanded ABM input populations, with: NHTS trip chains, homes, schools and workplaces (LODES) |
 | 4. Dwell times | `Mobility Assignment/dwell_times.R` | `trip_sequences.json` (time spent at each stop) |
 | 5. Uniform vaccination | `synthetic population/imposing_behavior.R` | Uniform (IMPOSED) ABM input population |
-| 6. Run the ABM | `ABM/main_abm_model.py`, `ABM/run_batch.slurm` | One agent log per run (3 scenarios × 40 runs) |
+| 6. Run the ABM | `ABM/main_abm_model.py`, `ABM/run_batch.slurm` | One log per run |
 | 7. Post-processing | `ABM Outputs/process_abm_outputs.py` | Files in the three scenario folders of `ABM Outputs/` (first 30 runs) |
 | 8. Results | Scripts in `Figures/`, `Tables/`, `Supplementary Information/` | Figures 1–9, Table 1, Tables S1–S11 |
 
