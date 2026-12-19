@@ -44,7 +44,7 @@
 #   - The integerisation step samples at random. No random seed was set when the published
 #     population was built, so re-running this script with the real survey data gives a
 #     population that differs slightly from the published one (tract totals differ by a few
-#     people). The published ABM input population is shared in ABM/input/.
+#     people). The study's ABM input populations are shared in ABM/input/.
 #   - With the mock survey data, the population has the right size and tract totals but its
 #     demographics and vaccination are random.
 
