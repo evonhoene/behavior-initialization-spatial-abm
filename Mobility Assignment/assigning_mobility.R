@@ -53,8 +53,13 @@
 # Notes on reproducing the published population
 #   - Homes, schools and workplaces are drawn at random. Seeds were not recorded for all of
 #     these draws in the study, and the schools dictionary here is mocked, so re-running
-#     this script gives a different (equally valid) population. The published ABM input
+#     this script gives a different (equally valid) population. The study's ABM input
 #     populations in ABM/input/ were used for all results.
+#   - Homes and workplaces are drawn with sample(buildings, ...), as in the study. Three
+#     work tracts (51059430201, 51059431002, 51059461902) have only one workplace
+#     building; for these, R's sample() on a single number n draws from 1:n, so agents
+#     working there are given a random building ID up to that number (in the published
+#     population, 263 of 893,834 agents).
 
 suppressPackageStartupMessages({
   library(dplyr)
