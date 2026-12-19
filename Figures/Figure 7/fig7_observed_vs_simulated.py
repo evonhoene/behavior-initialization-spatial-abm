@@ -17,8 +17,10 @@ Inputs (relative paths):
         and is excluded, leaving 260 tracts.
 
 Outputs:
-    Figures/fig7.png (600 dpi), Figures/fig7.pdf
+    Figures/Figure 7/fig7.png (600 dpi), Figures/Figure 7/fig7.pdf
 
+Run from the main repository folder, with no edits:
+    python "Figures/Figure 7/fig7_observed_vs_simulated.py"
 
 Requirements: Python 3, pandas, scipy, matplotlib.
 """
@@ -38,7 +40,7 @@ SIM_FILES = {
     "synthesized": "ABM Outputs/Synthesized Scenario/census_tract_batch_summary_statistics_SYNTHESIZED_vaccine.csv",
 }
 OBS_FILE = "Observed Data/observed_covid19_case_rates_by_tract_July2021.csv"
-Path("Figures").mkdir(exist_ok=True)
+Path("Figures/Figure 7").mkdir(parents=True, exist_ok=True)
 
 for path in [OBS_FILE, *SIM_FILES.values()]:
     if not Path(path).exists():
@@ -85,9 +87,9 @@ for ax, (col, panel) in zip(axs, [("uniform", "A"), ("synthesized", "B")]):
 axs[0].set_ylabel("Observed case rate")
 fig.supxlabel("Simulated population ever infected (%)", fontsize=9, y=0.07)
 plt.tight_layout(rect=(0, 0.04, 1, 1))
-plt.savefig("Figures/fig7.png", dpi=600)
-plt.savefig("Figures/fig7.pdf")
-print("Saved Figures/fig7.png and Figures/fig7.pdf")
+plt.savefig("Figures/Figure 7/fig7.png", dpi=600)
+plt.savefig("Figures/Figure 7/fig7.pdf")
+print("Saved Figures/Figure 7/fig7.png and Figures/Figure 7/fig7.pdf")
 
 # ---------------------------------------------------------------------------
 # Spearman rank correlations reported in Section 4.4
