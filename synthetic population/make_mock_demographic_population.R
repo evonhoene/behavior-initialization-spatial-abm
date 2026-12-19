@@ -1,7 +1,7 @@
 # make_mock_demographic_population.R
 #
 # Creates a MOCK version of the agent-level synthetic population with demographics
-# (uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_demographics_vaccine_BEFORE_FILTERING.csv).
+# (uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_STAY_HOME_behavior_BEFORE_FILTERING.csv).
 #
 # Why: the real file holds each agent's demographics, which come from the UAS survey
 # microdata and cannot be shared under the UAS data use agreement. The ABM input
@@ -15,7 +15,8 @@
 #     agent_id, census_tract and trip_chain are kept as they are.
 #
 # Output (one row per agent, 893,834 agents):
-#   synthetic population/Mock Data/uas282_mocked_synthetic_population_demographics.csv
+#   synthetic population/uas282_mocked_synthetic_population_demographics.csv
+#   (zipped as uas282_mocked_synthetic_population_demographics.zip in the repository)
 #   Columns:
 #     agent_id, census_tract, trip_chain   copied from the ABM input
 #     count_trips                          number of destinations in trip_chain
