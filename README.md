@@ -139,7 +139,7 @@ The population synthesis is adapted from the IPF-based approach of Von Hoene et 
 | Advan Weekly Patterns (2019) | Destination probabilities (errands, restaurants, recreation, hospitals, schools) | **Restricted** (commercial licence); mock data included |
 | Observed COVID-19 case rates by tract, July 2021 | Comparison with simulated infection (Figures 7–9) | Included (Fairfax County Government, from VEDSS records) |
 | Virginia Department of Health vaccination data by tract, December 2021 | Vaccination benchmark (Table S5) | Included |
-| CDC/ATSDR Social Vulnerability Index 2022 | Figure 6 | Included |
+| CDC/ATSDR Social Vulnerability Index 2022 | Additional analysis related to Figure 6 | Included |
 | 2010 census tract boundaries | Maps and spatial statistics | Included |
 
 **Restricted data and mock replacements.** UAS microdata and Advan data cannot be shared, and the agent logs of the model runs were not kept (each was larger than 70 GB). For each of these, a mock file with the same structure but random values is included, together with the script that made it, so that every step of the code can be run:
