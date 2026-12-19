@@ -135,7 +135,7 @@ The population synthesis is adapted from the IPF-based approach of Von Hoene et 
 | Understanding America Study (UAS) survey 282 (2021) | Individual demographics and vaccination intention | **Restricted** ([uasdata.usc.edu](https://uasdata.usc.edu/)); mock data included |
 | National Household Travel Survey (NHTS) 2017 | Trip chains, start times and dwell times | Person file and processed trip chains, start and dwell times |
 | LEHD-LODES 2019 origin-destination data | Home-to-work commuting | Virginia file |
-| Fairfax County building footprints (2024) | Homes, workplaces, schools and other destinations | Included |
+| Fairfax County building POIs (2024) | Homes, workplaces, schools and other destinations | Included |
 | Advan Weekly Patterns (2019) | Destination probabilities (errands, restaurants, recreation, hospitals, schools) | **Restricted** (commercial licence); mock data included |
 | Observed COVID-19 case rates by tract, July 2021 | Comparison with simulated infection (Figures 7–9) | Included (Fairfax County Government, from VEDSS records) |
 | Virginia Department of Health vaccination data by tract, December 2021 | Vaccination benchmark (Table S5) | Included |
