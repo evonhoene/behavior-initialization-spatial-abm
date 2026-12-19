@@ -24,10 +24,11 @@ one neighbour, row standardization, and p-values from the normal approximation.
 Inputs (relative paths):
     Spatial Data/fairfax_census_tracts_2010.shp
         2010 census tract boundaries for Fairfax County and the City of Fairfax (261 tracts).
-    ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv
-    ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
-        ABM input populations (one row per agent); `census_tract` and `vaccinated` are used
-        to calculate the % of each tract's agents vaccinated under each approach.
+    ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.zip
+    ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.zip
+        ABM input populations (one row per agent; read directly from the zips);
+        `census_tract` and `vaccinated` are used to calculate the % of each tract's agents
+        vaccinated under each approach.
     ABM Outputs/Imposed Scenario/census_tract_batch_summary_statistics_IMPOSED_vaccine.csv
     ABM Outputs/Synthesized Scenario/census_tract_batch_summary_statistics_SYNTHESIZED_vaccine.csv
         `pct_ever_infected_mean` = proportion of the tract's agents ever infected, averaged
@@ -62,9 +63,9 @@ from matplotlib.patches import Patch
 # Paths (relative): run this script from the main repository folder.
 # ---------------------------------------------------------------------------
 TRACTS = "Spatial Data/fairfax_census_tracts_2010.shp"
-ABM_INPUT = {
-    "uniform": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv",
-    "synthesized": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv",
+ABM_INPUT = {   # read directly from the zips
+    "uniform": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.zip",
+    "synthesized": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.zip",
 }
 SIM = {
     "uniform": "ABM Outputs/Imposed Scenario/census_tract_batch_summary_statistics_IMPOSED_vaccine.csv",
