@@ -8,7 +8,7 @@ rho is Spearman's rank correlation coefficient. Also prints the rho values repor
 Section 4.4.
 
 Inputs (relative paths):
-    synthetic population/Input Data/all_census_tract_ACS_19FY_cleaned.xlsx
+    synthetic population/Input Data/FAIRFAX_census_tract_ACS_19FY_cleaned.xlsx
         2015-2019 ACS tract counts (the same file used for population synthesis).
         Percentages are calculated below from the counts.
     ABM Outputs/Imposed Scenario/census_tract_batch_summary_statistics_IMPOSED_vaccine.csv
@@ -40,7 +40,7 @@ from scipy.stats import spearmanr
 # ---------------------------------------------------------------------------
 # Paths (relative): run this script from the main repository folder.
 # ---------------------------------------------------------------------------
-ACS_FILE = "synthetic population/Input Data/all_census_tract_ACS_19FY_cleaned.xlsx"
+ACS_FILE = "synthetic population/Input Data/FAIRFAX_census_tract_ACS_19FY_cleaned.xlsx"
 SIM_FILES = {
     "uniform": "ABM Outputs/Imposed Scenario/census_tract_batch_summary_statistics_IMPOSED_vaccine.csv",
     "synthesized": "ABM Outputs/Synthesized Scenario/census_tract_batch_summary_statistics_SYNTHESIZED_vaccine.csv",
