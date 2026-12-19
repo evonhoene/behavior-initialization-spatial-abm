@@ -1,7 +1,7 @@
 # make_mock_demographic_population.R
 #
 # Creates a MOCK version of the agent-level synthetic population with demographics
-# (uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_STAY_HOME_behavior_BEFORE_FILTERING.csv).
+# (uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_demographics_vaccine_BEFORE_FILTERING.csv).
 #
 # Why: the real file holds each agent's demographics, which come from the UAS survey
 # microdata and cannot be shared under the UAS data use agreement. The ABM input
@@ -11,7 +11,7 @@
 # have the published structure but NOT the published numbers.
 #
 # Input (shared):
-#   ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
+#   ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.zip
 #     agent_id, census_tract and trip_chain are kept as they are.
 #
 # Output (one row per agent, 893,834 agents):
@@ -33,14 +33,14 @@
 
 set.seed(2026)
 
-abm_input <- "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv"
+abm_input <- "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.zip"   # read directly from the zip
 out_file  <- "synthetic population/uas282_mocked_synthetic_population_demographics.csv"
 dir.create(dirname(out_file), showWarnings = FALSE, recursive = TRUE)
 
 # ---- Shared columns from the ABM input population ---------------------------------
 # agent_id is read as a number and converted to an integer because a few IDs are stored
 # in scientific notation in the CSV (e.g. 100000 as 1.00E+05)
-agents <- read.csv(abm_input, colClasses = c(agent_id = "numeric", census_tract = "character",
+agents <- read.csv(unz(abm_input, "uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv"), colClasses = c(agent_id = "numeric", census_tract = "character",
                                              trip_chain = "character"))[, c("agent_id", "census_tract", "trip_chain")]
 agents$agent_id <- as.integer(agents$agent_id)
 n_agents <- nrow(agents)
