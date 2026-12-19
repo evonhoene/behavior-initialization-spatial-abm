@@ -1,0 +1,16 @@
+# Python packages for the figure, table and post-processing scripts
+numpy
+pandas
+matplotlib
+geopandas
+scipy
+statsmodels
+esda
+libpysal
+polars
+pyarrow
+openpyxl
+
+# ABM only (also needs an MPI installation, e.g. Open MPI)
+mpi4py
+repast4py
