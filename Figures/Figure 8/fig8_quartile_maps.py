@@ -26,8 +26,11 @@ Inputs (relative paths):
         over the 30 runs. "Imposed" = uniform scenario.
 
 Outputs:
-    Figures/fig8.png (600 dpi)
-    Figures/fig8_tract_quartiles.csv  (values and quartile of every tract on each map)
+    Figures/Figure 8/fig8.png (600 dpi)
+    Figures/Figure 8/fig8_tract_quartiles.csv  (values and quartile of every tract on each map)
+
+Run from the main repository folder, with no edits:
+    python "Figures/Figure 8/fig8_quartile_maps.py"
 
 Requirements: Python 3, numpy, pandas, geopandas, matplotlib.
 """
@@ -50,7 +53,7 @@ SIM = {
     "uniform": "ABM Outputs/Imposed Scenario/census_tract_batch_summary_statistics_IMPOSED_vaccine.csv",
     "synthesized": "ABM Outputs/Synthesized Scenario/census_tract_batch_summary_statistics_SYNTHESIZED_vaccine.csv",
 }
-Path("Figures").mkdir(exist_ok=True)
+Path("Figures/Figure 8").mkdir(parents=True, exist_ok=True)
 
 for path in [TRACTS, OBS, *SIM.values()]:
     if not Path(path).exists():
@@ -110,9 +113,9 @@ fig.legend(handles, ["Q1 (lowest)", "Q2", "Q3", "Q4 (highest)", "No Data"], titl
            title_fontproperties={"weight": "bold", "size": 10}, alignment="left",
            handlelength=1.6, handleheight=1.1, labelspacing=0.25)
 plt.subplots_adjust(hspace=0.02, left=0, right=1, top=1, bottom=0)
-fig.savefig("Figures/fig8.png", dpi=600, bbox_inches="tight", facecolor="white")
+fig.savefig("Figures/Figure 8/fig8.png", dpi=600, bbox_inches="tight", facecolor="white")
 plt.close(fig)
-print("Saved Figures/fig8.png")
+print("Saved Figures/Figure 8/fig8.png")
 
 # ---------------------------------------------------------------------------
 # Quartile breaks and agreement with the observed quartiles
@@ -130,5 +133,5 @@ for letter, name in (("B", "uniform"), ("C", "synthesized")):
     print(f"{name.capitalize():11s}: {same} of {has_obs.sum()} tracts ({same / has_obs.sum():.0%}) "
           f"in the same quartile as observed")
 
-gdf.drop(columns="geometry").to_csv("Figures/fig8_tract_quartiles.csv", index=False)
-print("\nSaved Figures/fig8_tract_quartiles.csv")
+gdf.drop(columns="geometry").to_csv("Figures/Figure 8/fig8_tract_quartiles.csv", index=False)
+print("\nSaved Figures/Figure 8/fig8_tract_quartiles.csv")
