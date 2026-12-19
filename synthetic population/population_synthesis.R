@@ -25,9 +25,10 @@
 #                                       file (uas282_edited4IPF_for_syn_pops.xlsx) cannot be
 #                                       shared under the UAS data use agreement; to use it,
 #                                       change survey_file below.
-#   all_census_tract_ACS_19FY_cleaned.xlsx
-#                                       ACS 2015-2019 adult counts for every US census tract
-#                                       (filtered to the study area below)
+#   FAIRFAX_census_tract_ACS_19FY_cleaned.xlsx
+#                                       ACS 2015-2019 adult counts by sex, race/ethnicity,
+#                                       age, education and household income for the 261
+#                                       census tracts in the study area
 #
 # Outputs (synthetic population/Output Data/)
 #   marginals.xlsx                      IPF weights (respondents x tracts)
@@ -57,7 +58,7 @@ suppressPackageStartupMessages({
 # ---- File paths (relative to the main repository folder) ----------------------------
 survey_file <- "synthetic population/Input Data/uas282_mocked_survey_data.xlsx"
 # survey_file <- "Restricted Data/uas282_edited4IPF_for_syn_pops.xlsx"   # real data (restricted)
-census_file <- "synthetic population/Input Data/all_census_tract_ACS_19FY_cleaned.xlsx"
+census_file <- "synthetic population/Input Data/FAIRFAX_census_tract_ACS_19FY_cleaned.xlsx"
 
 out_dir         <- "synthetic population/Output Data"
 weights_file    <- file.path(out_dir, "marginals.xlsx")
@@ -68,7 +69,8 @@ dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 # ---- Parameters ----------------------------------------------------------------------
 study_area_county_fips <- c(51059, 51600)  # Fairfax County and the City of Fairfax
-n_iterations <- 2    # number of full IPF passes over all five constraints
+n_iterations <- 2    # number of full IPF passes over all five constraints (2 reproduces the
+                     # published population most closely)
 set.seed(123)        # seed for integerisation (not set for the published population)
 
 # The five constraints and their categories. Survey and ACS columns use the same names.
