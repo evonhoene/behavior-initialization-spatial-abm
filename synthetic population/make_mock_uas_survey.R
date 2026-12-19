@@ -19,15 +19,18 @@
 #       income    income1, income2, income3, income4
 #   - vaccine (vaccination intention), a random 0 or 1.
 #
+# Run from the main repository folder:
+#   Rscript "synthetic population/make_mock_uas_survey.R"
+#
 # Output:
-#   synthetic population/Mock Data/uas282_edited4IPF_for_syn_pops.xlsx
-# To use it, point the survey file path in the population synthesis script to this file.
+#   synthetic population/Input Data/uas282_mocked_survey_data.xlsx
+# population_synthesis.R reads this file by default.
 
 library(writexl)
 
 set.seed(2026)
 n_respondents <- 4466
-out_file <- "synthetic population/Mock Data/uas282_edited4IPF_for_syn_pops.xlsx"
+out_file <- "synthetic population/Input Data/uas282_mocked_survey_data.xlsx"
 dir.create(dirname(out_file), showWarnings = FALSE, recursive = TRUE)
 
 mock <- data.frame(ID = seq_len(n_respondents))
