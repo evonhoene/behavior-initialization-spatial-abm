@@ -57,7 +57,9 @@ suppressPackageStartupMessages({
 
 # ---- File paths (relative to the main repository folder) ----------------------------
 survey_file <- "synthetic population/Input Data/uas282_mocked_survey_data.xlsx"
-# survey_file <- "Restricted Data/uas282_edited4IPF_for_syn_pops.xlsx"   # real data (restricted)
+# Real survey data (restricted; NOT included in the repository). Researchers with access to
+# the UAS data can place the file in a "Restricted Data/" folder and use this line instead:
+# survey_file <- "Restricted Data/uas282_edited4IPF_for_syn_pops.xlsx"
 census_file <- "synthetic population/Input Data/FAIRFAX_census_tract_ACS_19FY_cleaned.xlsx"
 
 out_dir         <- "synthetic population/Output Data"
