@@ -85,7 +85,7 @@ SCENARIOS = {
         "prefix": "NO_behavior_batch",
         "tag": "NO_behavior",
         "summarized_metrics": "all_batches_NO_behavior_summarized_metrics.csv",
-        "per_tick": "no_behavior_summary_per_tick (1).csv",
+        "per_tick": "no_behavior_summary_per_tick.csv",
     },
     "Uniform": {
         "folder": "ABM Outputs/Imposed Scenario",
@@ -292,8 +292,6 @@ def stage2(name, cfg, demographics):
 
     # --- Epidemic curve: % of agents infectious at each tick, averaged across runs.
     #     As in the original analysis, the curves use the run files numbered 0-29
-    #     (<prefix>.csv, <prefix>_1.csv ... <prefix>_29.csv); a missing run is skipped.
-    #     This set can differ slightly from the first 30 valid runs used above.
     counts = pd.read_csv(ticks_file, index_col="tick")
     runs = [f"batch{i}" for i in range(N_RUNS) if f"batch{i}" in counts.columns]
     missing = [i for i in range(N_RUNS) if f"batch{i}" not in counts.columns]
