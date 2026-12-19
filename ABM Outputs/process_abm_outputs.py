@@ -11,7 +11,7 @@ The script has two stages.
 
 STAGE 1  (raw agent logs -> compact per-run results)
     Input:  ABM/output/<prefix>/<prefix>.csv, <prefix>_1.csv, <prefix>_2.csv, ...
-            One agent log per run, written by the ABM (see ABM/model_config.yaml). Each row
+            One agent log per run, written by the ABM (see ABM/config/). Each row
             is one agent at one hourly tick, with columns tick, agent_id, disease_state, x, y,
             n_infected, agents_contacted. The first run has no number (batch 0).
     Steps:  1a. Convert each CSV to Parquet (zstd compression) so it can be read quickly.
@@ -45,9 +45,12 @@ STAGE 2  (compact per-run results -> files in ABM Outputs/<scenario folder>/)
         <summary per tick>                                 % infectious per tick across runs
     The regressions, demographic rates and tract results need each agent's demographics and
     home census tract, from the agent-level synthetic population. It is derived from the
-    Understanding America Study and cannot be shared; it is read from:
+    Understanding America Study and cannot be shared, so it is NOT included in the
+    repository. Without --mock, the script looks for it at
         Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_demographics_vaccine_BEFORE_FILTERING.csv
-    A mock version with the same name and columns can be used to run the code.
+    (a folder that researchers with access to the UAS data would create in the main
+    repository folder). With --mock, this path is not used: the mock agents' demographics in
+    ABM Outputs/Mock Runs/mock_agent_demographics.csv are used instead.
 
 Run from the main repository folder, with no edits:
     python "ABM Outputs/process_abm_outputs.py" --mock     # whole workflow on the mock logs
@@ -71,6 +74,9 @@ import statsmodels.api as sm
 # ---------------------------------------------------------------------------
 RAW_DIR = Path("ABM/output")                         # raw agent logs from the ABM (not kept)
 PER_RUN_DIR = Path("ABM Outputs/Per-Run Results")    # Stage 1 output
+# Agent demographics and home tract: restricted (derived from UAS data) and NOT included in
+# the repository. "Restricted Data/" is where researchers with access to the UAS data would
+# place the file. Not used with --mock (replaced by the mock agents' demographics).
 DEMOGRAPHIC_FILE = Path("Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_"
                         "SYNTHESIZED_demographics_vaccine_BEFORE_FILTERING.csv")
 
@@ -334,6 +340,16 @@ if __name__ == "__main__":
         for settings in SCENARIOS.values():
             settings["folder"] = settings["folder"].replace("ABM Outputs", "ABM Outputs/Mock Runs")
         print(f"MOCK RUN: {TOTAL_AGENTS} mock agents; results will NOT match the paper.\n")
+    elif not RAW_DIR.exists() and not PER_RUN_DIR.exists():
+        # The study's agent logs were not kept (> 70 GB per run), so there is nothing to
+        # process; the results of processing them are the files in ABM Outputs/.
+        print("No agent logs found in ABM/output/ and no per-run results in "
+              "ABM Outputs/Per-Run Results/.\n"
+              "The agent logs of the study runs were not kept (each was larger than 70 GB); the "
+              "files in the scenario folders of ABM Outputs/ are the results of processing them.\n"
+              "To run every step of this script, use the mock agent logs:\n"
+              '    python "ABM Outputs/process_abm_outputs.py" --mock')
+        raise SystemExit(0)
 
     if args.stage in ("1", "all"):
         for scenario, settings in SCENARIOS.items():
@@ -344,7 +360,8 @@ if __name__ == "__main__":
             demo = pd.read_csv(DEMOGRAPHIC_FILE, usecols=["agent_id", "census_tract"] + DEMOGRAPHICS)
         else:
             demo = None
-            print(f"\n{DEMOGRAPHIC_FILE} not found (restricted data). Regression, demographic and "
-                  f"census tract files are skipped; all other files are produced.")
+            print(f"\n{DEMOGRAPHIC_FILE} not found (restricted UAS-derived data, not included in "
+                  f"the repository). Regression, demographic and census tract files are skipped; "
+                  f"all other files are produced. Use --mock to run every step on the mock data.")
         for scenario, settings in SCENARIOS.items():
             stage2(scenario, settings, demo)
