@@ -17,25 +17,25 @@
 #   Rscript "synthetic population/imposing_behavior.R"
 #
 # Input
-#   ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
-#     ABM input population for the synthesized approach (one row per agent:
-#     agent_id, nhts_id, agent_type, census_tract, trip_chain, vaccinated)
+#   Mobility Assignment/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
+#     ABM input population for the synthesized approach, from assigning_mobility.R (one row
+#     per agent: agent_id, nhts_id, agent_type, census_tract, trip_chain, vaccinated)
 #
 # Output
-#   synthetic population/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv
-#     Same file with `vaccinated` replaced. Written to Output Data so the published input
-#     in ABM/input/ is never overwritten; copy it to ABM/input/ to use it in the ABM.
+#   Mobility Assignment/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv
+#     Same file with `vaccinated` replaced.
 #
-# Note on reproducing the published file
-#   No random seed was recorded when the published uniform population was made, so this
-#   script picks a different (but equally random) 70% of agents. The published file is
-#   shared in ABM/input/ and was used for all results in the paper.
+# Reproducing the study file
+#   With seed 123 (the seed used in the study), this script reproduces the study's uniform
+#   population (ABM/input/) byte for byte when run on the study's synthesized population:
+#   set input_file to the unzipped
+#   ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
 
-set.seed(2026)
+set.seed(123)
 uniform_rate <- 0.70   # share of agents vaccinated in the uniform approach
 
-input_file  <- "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv"
-output_file <- "synthetic population/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv"
+input_file  <- "Mobility Assignment/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv"
+output_file <- "Mobility Assignment/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv"
 dir.create(dirname(output_file), showWarnings = FALSE, recursive = TRUE)
 
 # Read every column as text so all other values are written back exactly as they were
@@ -63,7 +63,8 @@ message(sprintf("Tract-level %% vaccinated: %.2f-%.2f%% across %d tracts",
 # (more than one stop)
 needs_quotes <- grepl(",", agents$trip_chain)
 agents$trip_chain[needs_quotes] <- paste0('"', agents$trip_chain[needs_quotes], '"')
-writeLines(paste(names(agents), collapse = ","), output_file)
+# (Windows line endings, as in the published files)
+writeLines(paste(names(agents), collapse = ","), output_file, sep = "\r\n")
 write.table(agents, output_file, append = TRUE, sep = ",", row.names = FALSE,
-            col.names = FALSE, quote = FALSE)
+            col.names = FALSE, quote = FALSE, eol = "\r\n")
 message(sprintf("Wrote %s", output_file))
