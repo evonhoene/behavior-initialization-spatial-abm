@@ -19,14 +19,16 @@
 #   Mobility Assignment/Mobility Data/NHTS2017_tables.zip
 #     NHTS2017_dwell_time.csv   dwell time (minutes) at each stop, one row per NHTS person
 #     NHTS2017_start_time.csv   start time (hhmm) of each trip, one row per NHTS person
-#   ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
-#     ABM input population; only NHTS persons used by an agent (nhts_id) are kept
+#   Mobility Assignment/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv
+#     ABM input population from assigning_mobility.R; only NHTS persons used by an agent
+#     (nhts_id) are kept
 #
 # Output
 #   Mobility Assignment/Output Data/trip_sequences.json
 #     {"<NHTS person ID>": [start, dwell 1, ..., last dwell], ...}
-#   Copy to ABM/input/ to use it in the ABM. With the published ABM input population this
-#   script reproduces the published ABM/input/trip_sequences.json exactly.
+#   Run on the study's population (set population_file to the unzipped
+#   ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv),
+#   this script reproduces the study's ABM/input/trip_sequences.json byte for byte.
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -34,7 +36,7 @@ suppressPackageStartupMessages({
 })
 
 nhts_tables     <- "Mobility Assignment/Mobility Data/NHTS2017_tables.zip"
-population_file <- "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv"
+population_file <- "Mobility Assignment/Output Data/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv"
 output_file     <- "Mobility Assignment/Output Data/trip_sequences.json"
 dir.create(dirname(output_file), showWarnings = FALSE, recursive = TRUE)
 
@@ -107,6 +109,6 @@ for (id in names(trip_dict)) {
   }
 }
 
-write(toJSON(trip_dict, auto_unbox = TRUE), output_file)
+writeLines(toJSON(trip_dict, auto_unbox = TRUE), output_file, sep = "\r\n")   # Windows line ending, as in the study file
 message(sprintf("Wrote dwell times for %s NHTS persons to %s",
                 format(length(trip_dict), big.mark = ","), output_file))
