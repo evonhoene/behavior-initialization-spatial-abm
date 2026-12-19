@@ -80,7 +80,9 @@ ABM_INPUT = {
     "synthesized": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.zip",
 }
 
-# Restricted (not shared): UAS-derived files
+# Restricted (UAS-derived) files: NOT included in the repository. "Restricted Data/" is where
+# researchers with access to the UAS data would place them. With --mock they are replaced by
+# the mock files below and these paths are not used.
 UAS_FILE = "Restricted Data/uas282_edited4IPF_for_syn_pops.xlsx"
 # Agent-level synthetic population with demographics (and home, work and school IDs)
 POP_SYNTH = ("Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_"
