@@ -104,8 +104,8 @@ Each figure script saves the figure in its own folder; the scripts for Figures 4
 | Step | Script | Output |
 |---|---|---|
 | 1. Census constraints | `synthetic population/spatial_aggregate_ipf_data_processing.R` | Tract-level counts of adults by sex, race/ethnicity, age, education and income for the 261 study-area tracts, from the ACS 2015–2019 tables |
-| 2. Population synthesis | `synthetic population/population_synthesis.R` | Synthetic adults with demographics and vaccination intention (IPF fitted to the tract constraints) |
-| 3. Mobility assignment | `Mobility Assignment/assigning_mobility.R` | ABM input populations: NHTS trip chains, homes, schools and workplaces (LODES) |
+| 2. Population synthesis | `synthetic population/population_synthesis.R` | Synthetic adults with demographics and vaccination intention (IPF fitted to the tract constraints). *Full synthetic populations are restricted. |
+| 3. Mobility assignment | `Mobility Assignment/assigning_mobility.R` | Expanded ABM input populations, with: NHTS trip chains, homes, schools and workplaces (LODES) |
 | 4. Dwell times | `Mobility Assignment/dwell_times.R` | `trip_sequences.json` (time spent at each stop) |
 | 5. Uniform vaccination | `synthetic population/imposing_behavior.R` | Uniform (IMPOSED) ABM input population |
 | 6. Run the ABM | `ABM/main_abm_model.py`, `ABM/run_batch.slurm` | One agent log per run (3 scenarios × 40 runs) |
