@@ -65,7 +65,9 @@ Each figure script saves the figure in its own folder; the scripts for Figures 4
 ├── README.md
 ├── Reproducibility Notes.docx     # step-by-step instructions for every figure, table and value
 ├── synthetic population/          # IPF population synthesis and uniform vaccination (R)
-│   ├── Input Data/                #   ACS tract constraints; mock UAS survey data
+│   ├── Spatial Demographic Data/  #   ACS 2015–2019 tables downloaded from data.census.gov (zipped)
+│   ├── Input Data/                #   ACS tract constraints for the study area; mock UAS survey data
+│   ├── spatial_aggregate_ipf_data_processing.R
 │   ├── population_synthesis.R
 │   ├── imposing_behavior.R
 │   ├── make_mock_uas_survey.R
@@ -101,13 +103,14 @@ Each figure script saves the figure in its own folder; the scripts for Figures 4
 
 | Step | Script | Output |
 |---|---|---|
-| 1. Population synthesis | `synthetic population/population_synthesis.R` | Synthetic adults with demographics and vaccination intention (IPF fitted to 2015–2019 ACS tract constraints) |
-| 2. Mobility assignment | `Mobility Assignment/assigning_mobility.R` | ABM input populations: NHTS trip chains, homes, schools and workplaces (LODES) |
-| 3. Dwell times | `Mobility Assignment/dwell_times.R` | `trip_sequences.json` (time spent at each stop) |
-| 4. Uniform vaccination | `synthetic population/imposing_behavior.R` | Uniform (IMPOSED) ABM input population |
-| 5. Run the ABM | `ABM/main_abm_model.py`, `ABM/run_batch.slurm` | One agent log per run (3 scenarios × 40 runs) |
-| 6. Post-processing | `ABM Outputs/process_abm_outputs.py` | Files in the three scenario folders of `ABM Outputs/` (first 30 runs) |
-| 7. Results | Scripts in `Figures/`, `Tables/`, `Supplementary Information/` | Figures 1–9, Table 1, Tables S1–S11 |
+| 1. Census constraints | `synthetic population/spatial_aggregate_ipf_data_processing.R` | Tract-level counts of adults by sex, race/ethnicity, age, education and income for the 261 study-area tracts, from the ACS 2015–2019 tables |
+| 2. Population synthesis | `synthetic population/population_synthesis.R` | Synthetic adults with demographics and vaccination intention (IPF fitted to the tract constraints) |
+| 3. Mobility assignment | `Mobility Assignment/assigning_mobility.R` | ABM input populations: NHTS trip chains, homes, schools and workplaces (LODES) |
+| 4. Dwell times | `Mobility Assignment/dwell_times.R` | `trip_sequences.json` (time spent at each stop) |
+| 5. Uniform vaccination | `synthetic population/imposing_behavior.R` | Uniform (IMPOSED) ABM input population |
+| 6. Run the ABM | `ABM/main_abm_model.py`, `ABM/run_batch.slurm` | One agent log per run (3 scenarios × 40 runs) |
+| 7. Post-processing | `ABM Outputs/process_abm_outputs.py` | Files in the three scenario folders of `ABM Outputs/` (first 30 runs) |
+| 8. Results | Scripts in `Figures/`, `Tables/`, `Supplementary Information/` | Figures 1–9, Table 1, Tables S1–S11 |
 
 Run the ABM from the main repository folder, for example:
 
@@ -128,7 +131,7 @@ The population synthesis is adapted from the IPF-based approach of Von Hoene et 
 
 | Dataset | Used for | In this repository |
 |---|---|---|
-| American Community Survey (ACS) 2015–2019 5-year estimates | Tract-level demographic constraints; Figure 9 | Processed study-area constraints |
+| American Community Survey (ACS) 2015–2019 5-year estimates (tables B01001, B01001H, B01001B, B01001I, B15001, B19001) | Tract-level demographic constraints; Figure 9 | Tables as downloaded from data.census.gov, and the processed study-area constraints |
 | Understanding America Study (UAS) survey 282 (2021) | Individual demographics and vaccination intention | **Restricted** ([uasdata.usc.edu](https://uasdata.usc.edu/)); mock data included |
 | National Household Travel Survey (NHTS) 2017 | Trip chains, start times and dwell times | Person file and processed trip chains, start and dwell times |
 | LEHD-LODES 2019 origin-destination data | Home-to-work commuting | Virginia file |
@@ -148,13 +151,13 @@ The population synthesis is adapted from the IPF-based approach of Von Hoene et 
 | Advan destination probabilities | `ABM/input/*_dict_mocked.json`, `Mobility Assignment/Mobility Data/schools_dict_mocked.json` |
 | Agent logs of the model runs | `ABM Outputs/Mock Runs.zip` |
 
-Results produced from mock data show how the code works but do **not** reproduce the reported values. The ABM input populations used in the study (agent tract, trip chain and vaccination status, without demographics) are shared in `ABM/input/`.
+Results produced from mock data show how the code works but do **not** reproduce the reported values. Some scripts also contain the path where the real restricted files would go (a `Restricted Data/` folder, not included); these paths are only for researchers with access to the restricted data and are not used when running with the mock data. The ABM input populations used in the study (agent tract, trip chain and vaccination status, without demographics) are shared in `ABM/input/`.
 
 ---
 
 ## 6. Reproducibility notes
 
-- **Reproduced exactly:** all figures, Table 1, the supplementary tables that use shared data, and every value reported in the paper (from the included model outputs and ABM input populations). Run on the study's synthesized population in `ABM/input/`, `dwell_times.R` and `imposing_behavior.R` reproduce the study's dwell time file and uniform population byte for byte.
+- **Reproduced exactly:** the census tract constraints (`spatial_aggregate_ipf_data_processing.R`, from the downloaded ACS tables); all figures, Table 1, the supplementary tables that use shared data, and every value reported in the paper (from the included model outputs and ABM input populations). Run on the study's synthesized population in `ABM/input/`, `dwell_times.R` and `imposing_behavior.R` reproduce the study's dwell time file and uniform population byte for byte.
 - **Restricted tables:** Tables S1, S3, S4, S7 and the demographic rows of Table S5 need UAS-derived data; with `--mock` they are produced from mock data.
 - **Random steps:** population synthesis (integerisation) and mobility assignment (homes, schools, workplaces) involve random draws that were not all seeded in the study, so re-running them gives an equally valid but different population. The ABM input populations in `ABM/input/` were used for all results.
 - **ABM:** the 95 initially infectious agents are fixed by a seed; other random processes are not seeded so that runs are independent. The study runs used the real Advan destination probabilities; with the mock probabilities included here, the model runs but its results differ from the paper.
@@ -170,6 +173,8 @@ Full details: [Reproducibility Notes.docx](Reproducibility%20Notes.docx).
 ```bash
 pip install -r requirements.txt
 ```
+
+`repast4py` must be built against your MPI installation; if `pip install repast4py` fails, use `env CC=mpicxx CXX=mpicxx pip install repast4py` (see the [Repast4Py documentation](https://repast.github.io/repast4py.site/)).
 
 **R 4** (tested with 4.3): `dplyr`, `tidyr`, `stringr`, `readxl`, `writexl`, `jsonlite`.
 
