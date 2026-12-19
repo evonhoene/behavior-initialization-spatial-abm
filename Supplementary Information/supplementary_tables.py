@@ -19,18 +19,18 @@ outputs, prints each table, and saves it as a CSV file.
 
 Tables marked "restricted data" need agent- or respondent-level files with demographics
 derived from the Understanding America Study (UAS), which cannot be shared. The shared ABM
-input populations (ABM/input/; agent tract and vaccination status only) are used for the
-vaccination rows of Table S5 and for Table S10. The restricted files are expected in the
-`Restricted Data/` folder. If they are missing, the script skips those tables, says which
-file is needed, and still produces all other tables.
+input populations (ABM/input/, read directly from the zips; agent tract and vaccination
+status only) are used for the vaccination rows of Table S5 and for Table S10. The
+restricted files are expected in the `Restricted Data/` folder. If they are missing, the
+script skips those tables, says which file is needed, and still produces all other tables.
 
 With --mock, the restricted files are replaced by mock versions with the same columns and
 random values, so every table can be produced (the restricted tables will NOT match the
 paper):
     synthetic population/Input Data/uas282_mocked_survey_data.xlsx        (Table S1)
-    synthetic population/Mock Data/uas282_mocked_synthetic_population_demographics.csv
+    synthetic population/uas282_mocked_synthetic_population_demographics.zip
         (Tables S3, S4, S7 and the demographic rows of Table S5; made by
-         synthetic population/make_mock_demographic_population.R)
+         synthetic population/make_mock_demographic_population.R and zipped)
 Mock tables are saved in a separate folder so they never overwrite the study tables.
 
 Run from the main repository folder, with no edits:
@@ -67,16 +67,17 @@ SUMMARIZED = {
     "Synthesized": f"{ABM}/Synthesized Scenario/SYNTHESIZED_vaccine_batch_summarized_metrics.csv",
 }
 PER_TICK = {
-    "Baseline": f"{ABM}/Baseline (No Behavior)/no_behavior_summary_per_tick (1).csv",
+    "Baseline": f"{ABM}/Baseline (No Behavior)/no_behavior_summary_per_tick.csv",
     "Uniform": f"{ABM}/Imposed Scenario/IMPOSED_vaccine_batch_summary_per_tick.csv",
     "Synthesized": f"{ABM}/Synthesized Scenario/SYNTHESIZED_vaccine_batch_summary_per_tick.csv",
 }
-ACS_FILE = "synthetic population/Input Data/all_census_tract_ACS_19FY_cleaned.xlsx"
+ACS_FILE = "synthetic population/Input Data/FAIRFAX_census_tract_ACS_19FY_cleaned.xlsx"
 # ABM input populations (shared): one row per agent with agent_id, nhts_id, agent_type,
 # census_tract, trip_chain and vaccinated (no demographics)
+# Shared ABM input populations (one row per agent; read directly from the zips)
 ABM_INPUT = {
-    "uniform": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.csv",
-    "synthesized": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.csv",
+    "uniform": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_IMPOSED_vaccine_behavior.zip",
+    "synthesized": "ABM/input/uas282_ACS2019_population_with_NHTS_trip_chains_SYNTHESIZED_vaccine_behavior.zip",
 }
 
 # Restricted (not shared): UAS-derived files
@@ -87,7 +88,7 @@ POP_SYNTH = ("Restricted Data/uas282_ACS2019_population_with_NHTS_trip_chains_"
 
 # Mock versions of the restricted files (used with --mock)
 MOCK_UAS_FILE = "synthetic population/Input Data/uas282_mocked_survey_data.xlsx"
-MOCK_POP_SYNTH = "synthetic population/Mock Data/uas282_mocked_synthetic_population_demographics.csv"
+MOCK_POP_SYNTH = "synthetic population/uas282_mocked_synthetic_population_demographics.zip"  # read directly from the zip
 # Observed COVID-19 vaccination by census tract (Virginia Department of Health; shared)
 VDH_FILE = "Observed Data/Census_Tract_VA_Vaccine_Data.xlsx"
 VDH_SHEET = "Fully Vax % as of 12-31-21"      # fully vaccinated as of 31 December 2021
@@ -140,6 +141,19 @@ def load_abm_inputs():
         out = df if out is None else out.merge(df.drop(columns="census_tract"), on="agent_id")
     print(f"\nLoaded ABM input populations: {len(out):,} agents")
     return out
+
+
+def tract_vaccination(abm):
+    """Agents and agents vaccinated in each census tract under each approach."""
+    g = abm.groupby("census_tract")
+    tv = pd.DataFrame({"n_agents": g.size(),
+                       "n_vaccinated_uniform": g["vax_uniform"].sum(),
+                       "n_vaccinated_synthesized": g["vax_synthesized"].sum()})
+    # % of each tract's agents vaccinated under each approach
+    for name in ("uniform", "synthesized"):
+        tv[f"vax_{name}"] = 100 * tv[f"n_vaccinated_{name}"] / tv["n_agents"]
+    print(f"Tract vaccination: {len(tv)} tracts, {tv['n_agents'].sum():,} agents")
+    return tv
 
 
 def load_population(abm):
@@ -253,13 +267,13 @@ def srmse(observed, estimated):
     return np.sqrt(((observed - estimated) ** 2).mean()) / observed.mean()
 
 
-def table_s5(pop, abm):
+def table_s5(pop, tv):
     """Demographic rows need the restricted population (pop); if it is None they are
-    skipped. Vaccination rows use only the shared ABM input populations (abm)."""
+    skipped. Vaccination rows use the tract-level vaccination summary (tv)."""
     rows = []
     if pop is not None:
         rows += s5_demographic_rows(pop)
-    rows += s5_vaccination_rows(abm)
+    rows += s5_vaccination_rows(tv)
     t = pd.DataFrame(rows, columns=["Group", "Variable", "Benchmark (%)", "Synthetic (%)", "r", "SRMSE"])
     t = t.set_index(["Group", "Variable"])
     t[["Benchmark (%)", "Synthetic (%)"]] = t[["Benchmark (%)", "Synthetic (%)"]].round(1)
@@ -284,7 +298,7 @@ def s5_demographic_rows(pop):
     return rows
 
 
-def s5_vaccination_rows(pop):
+def s5_vaccination_rows(tv):
     rows = []
     if not missing([VDH_FILE], "Table S5 (vaccination rows)"):
         # VDH sheet: two title rows, then CensusTract, Geographic Area Name,
@@ -294,14 +308,15 @@ def s5_vaccination_rows(pop):
         vdh = vdh.dropna(subset=["ID"]).astype({"ID": "int64"}).set_index("ID")
         vdh["vax_pct_capped"] = (vdh["vax_count"] / vdh["population"].replace(0, np.nan)
                                  ).clip(upper=1).fillna(0)
-        vacc = pop.groupby("census_tract")[["vax_synthesized", "vax_uniform"]].mean() * 100
+        vacc = tv[["vax_synthesized", "vax_uniform"]]             # % vaccinated by tract
         d = vacc.join(vdh[["vax_count", "population", "vax_pct_capped"]], how="inner")
         d = d.dropna(subset=["vax_pct_capped"])
         observed = 100 * d["vax_pct_capped"]
         benchmark = 100 * d["vax_count"].sum() / d["population"].sum()
         print(f"\nVaccination comparison: {len(d)} tracts with observed data")
         for col, label in (("vax_synthesized", "Yes (Synthesized)"), ("vax_uniform", "Yes (Uniform)")):
-            rows.append(("Vaccination", label, benchmark, 100 * pop[col].mean(),
+            overall = 100 * tv[col.replace("vax_", "n_vaccinated_")].sum() / tv["n_agents"].sum()
+            rows.append(("Vaccination", label, benchmark, overall,
                          pearsonr(observed, d[col])[0], srmse(observed, d[col])))
     return rows
 
@@ -399,9 +414,9 @@ def describe(values):
             "Median": q[0.5], "P75": q[0.75], "Max": values.max()}
 
 
-def tables_s10_s11(abm):
-    # % of each tract's agents vaccinated under each approach (shared ABM inputs)
-    vacc = abm.groupby("census_tract")[["vax_uniform", "vax_synthesized"]].mean() * 100
+def tables_s10_s11(tv):
+    # % of each tract's agents vaccinated under each approach
+    vacc = tv[["vax_uniform", "vax_synthesized"]]
     t10 = pd.DataFrame({"Uniform": describe(vacc["vax_uniform"]),
                         "Synthesized": describe(vacc["vax_synthesized"])}).T.round(1)
     t10.index.name = "Approach"
@@ -444,14 +459,16 @@ if __name__ == "__main__":
     parser.add_argument("--mock", action="store_true",
                         help="use the mock survey and mock demographic population in place of "
                              "the restricted files; save to Supplementary Information/Mock Tables")
-    if parser.parse_args().mock:
+    mock = parser.parse_args().mock
+    if mock:
         UAS_FILE, POP_SYNTH = MOCK_UAS_FILE, MOCK_POP_SYNTH
         OUT = Path("Supplementary Information/Mock Tables")
         OUT.mkdir(parents=True, exist_ok=True)
         print("MOCK DATA: Tables S1, S3, S4, S7 and the demographic rows of S5 will NOT match the paper.\n")
 
-    abm_inputs = load_abm_inputs()                              # shared
-    study_tracts = abm_inputs["census_tract"].unique()         # the 261 study-area tracts
+    abm_inputs = load_abm_inputs()                             # shared (agent level)
+    tv = tract_vaccination(abm_inputs)                         # tract level
+    study_tracts = tv.index.unique()                           # the 261 study-area tracts
 
     table_s1()
     table_s2(study_tracts)
@@ -461,8 +478,8 @@ if __name__ == "__main__":
         table_s3(population)
         table_s4(population)
         table_s7(population)
-    table_s5(population, abm_inputs)
+    table_s5(population, tv)
     table_s6()
     table_s8()
     table_s9()
-    tables_s10_s11(abm_inputs)
+    tables_s10_s11(tv)
