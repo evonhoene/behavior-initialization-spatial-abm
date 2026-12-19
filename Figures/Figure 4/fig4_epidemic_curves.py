@@ -6,6 +6,9 @@ Top panel:    average percentage of the agent population that was infectious at 
               behavior), uniform, and synthesized scenarios.
 Bottom panel: difference in the percentage infectious, synthesized minus uniform.
 
+Also prints the metrics reported in Section 4.1 (maximum daily difference and when
+it occurred).
+
 Inputs (relative paths; produced by the ABM, see ABM/):
     ABM Outputs/Baseline (No Behavior)/no_behavior_summary_per_tick.csv
     ABM Outputs/Imposed Scenario/IMPOSED_vaccine_batch_summary_per_tick.csv
@@ -15,7 +18,10 @@ Inputs (relative paths; produced by the ABM, see ABM/):
     averaged across the 30 runs). "Imposed" is the file name used for the uniform scenario.
 
 Output:
-    Figures/fig4.png (600 dpi)
+    Figures/Figure 4/fig4.png (600 dpi)
+
+Run from the main repository folder, with no edits:
+    python "Figures/Figure 4/fig4_epidemic_curves.py"
 
 Requirements: Python 3, pandas, matplotlib.
 """
@@ -32,8 +38,8 @@ files = {
     "Uniform": "ABM Outputs/Imposed Scenario/IMPOSED_vaccine_batch_summary_per_tick.csv",
     "Synthesized": "ABM Outputs/Synthesized Scenario/SYNTHESIZED_vaccine_batch_summary_per_tick.csv",
 }
-out_path = "Figures/fig4.png"
-Path("Figures").mkdir(exist_ok=True)
+out_path = "Figures/Figure 4/fig4.png"
+Path("Figures/Figure 4").mkdir(parents=True, exist_ok=True)
 
 # Line colours and styles (same as in the manuscript)
 COLOR_BASELINE = "#92918C"   # gray, dotted
@@ -87,3 +93,13 @@ plt.tight_layout()
 plt.savefig(out_path, dpi=600, bbox_inches="tight")
 print(f"Saved {out_path}")
 
+# ---------------------------------------------------------------------------
+# Metrics reported in Section 4.1
+# ---------------------------------------------------------------------------
+i_max = merged["difference"].abs().idxmax()
+print(f"Maximum difference (synthesized - uniform): "
+      f"{merged.loc[i_max, 'difference']:.2f} percentage points on day {merged.loc[i_max, 'days']:.1f}")
+for name in ("Uniform", "Synthesized"):
+    d = data[name]
+    j = d["mean_pct_infectious"].idxmax()
+    print(f"{name}: peak {d.loc[j, 'mean_pct_infectious']:.2f}% infectious on day {d.loc[j, 'days']:.1f}")
