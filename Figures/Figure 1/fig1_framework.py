@@ -5,14 +5,14 @@ categorized by attribute dependence (horizontal) and geographic variation (verti
 This is a conceptual figure built from the literature review; it uses no data files.
 The cell contents (example studies) are typed directly into the `cells` dictionary below.
 
-Run from anywhere:
-    python code/3_analysis/fig1_framework.py
-Output (relative to the repository root):
-    outputs/fig1.png  (300 dpi)  and  outputs/fig1.pdf
+Run from the main repository folder, with no edits:
+    python "Figures/Figure 1/fig1_framework.py"
+Output (relative paths):
+    Figures/Figure 1/fig1.png  (300 dpi)  and  Figures/Figure 1/fig1.pdf
 
 Requirements: Python 3, matplotlib.
 """
-from pathlib import Path as FilePath
+from pathlib import Path as FilePath  # used only to create the output folder
 
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
@@ -130,11 +130,8 @@ ax.annotate("", xy=(-0.72, 3.0), xytext=(-0.72, 0.0), annotation_clip=False,
 ax.text(-0.8, 1.5, "Geographic variation in behavior", ha="right", va="center",
         rotation=90, fontsize=14, weight="bold", color=INK)
 
-# ---- Save -------------------------------------------------------------------
-# Paths are relative to the repository root (two folders above this script),
-# so the script works no matter which folder it is run from.
-OUT_DIR = FilePath(__file__).resolve().parents[2] / "outputs"
-OUT_DIR.mkdir(parents=True, exist_ok=True)
+# ---- Save (relative path: run from the main repository folder) -------------
+FilePath("Figures/Figure 1").mkdir(parents=True, exist_ok=True)
 for ext in ("png", "pdf"):
-    fig.savefig(OUT_DIR / f"fig1.{ext}", dpi=300, bbox_inches="tight", facecolor="white")
-print(f"Saved {OUT_DIR / 'fig1.png'} and {OUT_DIR / 'fig1.pdf'}")
+    fig.savefig(f"Figures/Figure 1/fig1.{ext}", dpi=300, bbox_inches="tight", facecolor="white")
+print("Saved Figures/Figure 1/fig1.png and Figures/Figure 1/fig1.pdf")
