@@ -35,7 +35,7 @@
 #     Fairfax 51600, Virginia; 261 tracts): GEO_ID and GEOID, the constraint counts above,
 #     total_pop_18o (adults), total_race, the household income shares (perc_income1-4),
 #     state_fips, county_fips and checks (0 when a constraint adds up to the adult total).
-#     Used by population_synthesis.R, Figure 9 and Tables S2 and S5.
+#     Used by population_synthesis.R and Figure 9.
 # =============================================================================
 
 suppressPackageStartupMessages({
