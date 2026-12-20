@@ -9,7 +9,8 @@ Panel B: odds ratios (ORs) from logistic regression models predicting whether an
          Filled markers: p < 0.05 in more than 90% of runs.
          Hollow markers: p < 0.05 in 90% or fewer runs.
 
-Also prints the numbers reported in Section 4.2.
+Also prints the numbers reported in Section 4.2 and the largest standard deviation
+across runs given in the figure caption.
 
 Inputs (relative paths; produced by the ABM, see ABM/). "Imposed" = uniform scenario.
     ABM Outputs/Imposed Scenario/demographic_infection_rate_summary_IMPOSED_vaccine.csv
@@ -67,12 +68,13 @@ SIG_THRESHOLD = 0.90  # share of runs with p < 0.05 needed for a filled marker
 # ---------------------------------------------------------------------------
 # Panel A data: mean percentage ever infected by group (proportion x 100)
 # ---------------------------------------------------------------------------
-pct = {}
+pct, sd = {}, {}
 for c in conditions:
     df = pd.read_csv(rate_files[c])
     df["var"] = df["Demographic"].str.replace("_infection_rate", "", regex=False)
     df = df.set_index("var")
     pct[c] = {labels[v]: 100 * df.loc[v, "Mean"] for v in labels}
+    sd[c] = {labels[v]: 100 * df.loc[v, "Std"] for v in labels}   # SD across the 30 runs
 
 # ---------------------------------------------------------------------------
 # Panel B data: odds ratios and significance from the 30 per-run models
@@ -167,6 +169,10 @@ print(f"Saved {out_path}")
 # ---------------------------------------------------------------------------
 print("\nGroup                   % ever infected (U / S / diff)    OR (U / S)   share p<0.05 (U / S)")
 for g in groups:
-    print(f"{g:22s}  {pct['Uniform'][g]:6.2f} / {pct['Synthesized'][g]:6.2f} / {diff[g]:+6.2f}"
+    # difference of the rounded percentages, as reported in the text
+    d = round(pct['Synthesized'][g], 2) - round(pct['Uniform'][g], 2)
+    print(f"{g:22s}  {pct['Uniform'][g]:6.2f} / {pct['Synthesized'][g]:6.2f} / {d:+6.2f}"
           f"      {odds['Uniform'][g]:.2f} / {odds['Synthesized'][g]:.2f}"
           f"      {share_sig['Uniform'][g]:.0%} / {share_sig['Synthesized'][g]:.0%}")
+max_sd = max(v for c in conditions for v in sd[c].values())
+print(f"\nLargest SD of % ever infected across runs (caption): {max_sd:.2f} percentage points")
