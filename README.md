@@ -4,7 +4,7 @@ Code, data and model outputs for a study of how two approaches to initializing v
 
 > **Note for reviewers:** This repository accompanies a manuscript under double-anonymized peer review. Author-identifying information has been omitted and will be added after review.
 
-Every figure, table and reported value in the paper and its Supplementary Information can be reproduced with the code in this repository. Step-by-step instructions for each one are in **[Reproducibility Notes.docx](Reproducibility%20Notes.docx)**.
+Every figure, table and reported value in the paper can be reproduced with the code in this repository. Step-by-step instructions for each one are in **[Reproducibility Notes.docx](Reproducibility%20Notes.docx)**.
 
 ---
 
@@ -50,11 +50,9 @@ Run every script **from the main repository folder**; all paths are relative, so
 ```bash
 python "Figures/Figure 4/fig4_epidemic_curves.py"                  # Figures 1, 4-9: one script per folder
 python "Tables/Table 1/table1_ever_infected.py"                     # Table 1
-python "Supplementary Information/supplementary_tables.py"          # Tables S1-S11 (restricted tables skipped)
-python "Supplementary Information/supplementary_tables.py" --mock   # Tables S1-S11 with mock data
 ```
 
-Each figure script saves the figure in its own folder; the scripts for Figures 4–9 also print the values reported in the paper.
+Each figure script saves the figure in its own folder; the scripts for Figures 4–9 and Table 1 also print the values reported in the text.
 
 ---
 
@@ -70,9 +68,7 @@ Each figure script saves the figure in its own folder; the scripts for Figures 4
 │   ├── spatial_aggregate_ipf_data_processing.R
 │   ├── population_synthesis.R
 │   ├── imposing_behavior.R
-│   ├── make_mock_uas_survey.R
-│   ├── make_mock_demographic_population.R
-│   └── uas282_mocked_synthetic_population_demographics.zip
+│   └── make_mock_uas_survey.R
 ├── Mobility Assignment/           # NHTS trip chains, homes, schools, workplaces, dwell times (R)
 │   ├── Mobility Data/             #   NHTS, buildings, LODES, mock schools dictionary
 │   ├── assigning_mobility.R
@@ -92,8 +88,7 @@ Each figure script saves the figure in its own folder; the scripts for Figures 4
 │   └── process_abm_outputs.py
 ├── Figures/                       # one folder per figure (Figure 1 ... Figure 9)
 ├── Tables/                        # Table 1
-├── Supplementary Information/     # Supplementary Information PDF and supplementary_tables.py
-├── Observed Data/                 # observed case rates, VDH vaccination data, CDC/ATSDR SVI
+├── Observed Data/                 # observed case rates, CDC/ATSDR SVI
 └── Spatial Data/                  # 2010 census tract boundaries
 ```
 
@@ -110,7 +105,7 @@ Each figure script saves the figure in its own folder; the scripts for Figures 4
 | 5. Uniform vaccination | `synthetic population/imposing_behavior.R` | Uniform (IMPOSED) ABM input population |
 | 6. Run the ABM | `ABM/main_abm_model.py`, `ABM/run_batch.slurm` | One log per run |
 | 7. Post-processing | `ABM Outputs/process_abm_outputs.py` | Files in the three scenario folders of `ABM Outputs/` (first 30 runs) |
-| 8. Results | Scripts in `Figures/`, `Tables/`, `Supplementary Information/` | Figures 1–9, Table 1, Tables S1–S11 |
+| 8. Results | Scripts in `Figures/` and `Tables/` | Figures 1–9, Table 1 and the values reported in the text |
 
 Run the ABM from the main repository folder, for example:
 
@@ -138,7 +133,6 @@ The population synthesis is adapted from the IPF-based approach of Von Hoene et 
 | Fairfax County building POIs (2024) | Homes, workplaces, schools and other destinations | Included |
 | Advan Weekly Patterns (2019) | Destination probabilities (errands, restaurants, recreation, hospitals, schools) | **Restricted** (commercial licence); mock data included |
 | Observed COVID-19 case rates by tract, July 2021 | Comparison with simulated infection (Figures 7–9) | Included (Fairfax County Government, from VEDSS records) |
-| Virginia Department of Health vaccination data by tract, December 2021 | Vaccination benchmark (Table S5) | Included |
 | CDC/ATSDR Social Vulnerability Index 2022 | Additional analysis related to Figure 6 | Included |
 | 2010 census tract boundaries | Maps and spatial statistics | Included |
 
@@ -147,7 +141,6 @@ The population synthesis is adapted from the IPF-based approach of Von Hoene et 
 | Restricted | Mock replacement |
 |---|---|
 | UAS survey 282 | `synthetic population/Input Data/uas282_mocked_survey_data.xlsx` |
-| Synthetic population with demographics (derived from UAS) | `synthetic population/uas282_mocked_synthetic_population_demographics.zip` |
 | Advan destination probabilities | `ABM/input/*_dict_mocked.json`, `Mobility Assignment/Mobility Data/schools_dict_mocked.json` |
 | Agent logs of the model runs | `ABM Outputs/Mock Runs.zip` |
 
@@ -157,8 +150,7 @@ Results produced from mock data show how the code works but do **not** reproduce
 
 ## 6. Reproducibility notes
 
-- **Reproduced exactly:** the census tract constraints (`spatial_aggregate_ipf_data_processing.R`, from the downloaded ACS tables); all figures, Table 1, the supplementary tables that use shared data, and every value reported in the paper (from the included model outputs and ABM input populations). Run on the study's synthesized population in `ABM/input/`, `dwell_times.R` and `imposing_behavior.R` reproduce the study's dwell time file and uniform population byte for byte.
-- **Restricted tables:** Tables S1, S3, S4, S7 and the demographic rows of Table S5 need UAS-derived data; with `--mock` they are produced from mock data.
+- **Reproduced exactly:** the census tract constraints (`spatial_aggregate_ipf_data_processing.R`, from the downloaded ACS tables); all figures, Table 1 and every value reported in the paper (from the included model outputs and ABM input populations). Run on the study's synthesized population in `ABM/input/`, `dwell_times.R` and `imposing_behavior.R` reproduce the study's dwell time file and uniform population byte for byte.
 - **Random steps:** population synthesis (integerisation) and mobility assignment (homes, schools, workplaces) involve random draws that were not all seeded in the study, so re-running them gives an equally valid but different population. The ABM input populations in `ABM/input/` were used for all results.
 - **ABM:** the 95 initially infectious agents are fixed by a seed; other random processes are not seeded so that runs are independent. The study runs used the real Advan destination probabilities; with the mock probabilities included here, the model runs but its results differ from the paper.
 
