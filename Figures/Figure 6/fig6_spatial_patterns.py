@@ -14,7 +14,7 @@ breaks), and calculates every number reported in Section 4.3:
     - number of overlapping tracts in the top 10% of % ever infected
     - number of high-SVI tracts (overall SVI percentile >= 0.75) in the upper quartile
       of the difference in % ever infected
-    - tract-level summary statistics (Tables S10-S11)
+and the overall percentage of agents vaccinated under each approach (Section 3.1.3).
 
 Moran's I uses the same settings as the ArcGIS Pro Spatial Autocorrelation (Global
 Moran's I) tool defaults: inverse distance weights, Euclidean distance between tract
@@ -89,8 +89,10 @@ NOT_MAPPED = [51059980100]
 gdf = gpd.read_file(TRACTS)
 gdf["GEOID10"] = gdf["GEOID10"].astype("int64")
 # % of each tract's agents vaccinated under each approach
+overall_vacc = {}   # overall % of agents vaccinated (reported in Section 3.1.3)
 for name, path in ABM_INPUT.items():
     agents = pd.read_csv(path, usecols=["census_tract", "vaccinated"])
+    overall_vacc[name] = (len(agents), 100 * agents["vaccinated"].mean())
     vacc = (agents.groupby("census_tract")["vaccinated"].mean() * 100).rename(f"pct_vaccinated_{name}")
     gdf = gdf.merge(vacc, left_on="GEOID10", right_index=True, how="left")
 for name, path in SIM.items():
@@ -185,6 +187,10 @@ print("Saved Figures/Figure 6/fig6.png")
 # ---------------------------------------------------------------------------
 print(f"\nTracts: {len(gdf)}")
 
+# Overall % of agents vaccinated under each approach (Section 3.1.3)
+for name, (n, pct) in overall_vacc.items():
+    print(f"Vaccinated overall, {name:11s}: {pct:.1f}% of {n:,} agents")
+
 # Ranges of tract vaccination coverage and Global Moran's I
 proj = gdf.to_crs(26918)
 centroids = np.column_stack([proj.centroid.x, proj.centroid.y])
@@ -220,12 +226,6 @@ n_hit = int((high_svi["difference"] >= q3).sum())
 print(f"Upper quartile of difference: >= {q3:.2f} percentage points")
 print(f"High-SVI tracts (overall SVI >= 0.75): {len(high_svi)}; "
       f"{n_hit} ({n_hit / len(high_svi):.0%}) in the upper quartile of the difference")
-
-# Tract-level summary statistics (Tables S10-S11)
-summary_cols = ["pct_vaccinated_uniform", "pct_vaccinated_synthesized",
-                "pct_infected_uniform", "pct_infected_synthesized", "difference"]
-print("\nTract-level summary statistics (Tables S10-S11):")
-print(gdf[summary_cols].describe().T[["mean", "std", "min", "25%", "50%", "75%", "max"]].round(2))
 
 # Save every mapped value and class so the maps can be checked or restyled elsewhere
 gdf.drop(columns="geometry").to_csv("Figures/Figure 6/fig6_tract_values.csv", index=False)
